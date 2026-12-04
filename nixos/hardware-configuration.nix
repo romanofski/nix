@@ -8,8 +8,6 @@
 
   boot = {
     initrd = {
-      verbose = false;
-      systemd.enable = true;
       availableKernelModules =
         [ "xhci_pci" "nvme" "usb_storage" "uas" "sd_mod" ];
       kernelModules = [ ];

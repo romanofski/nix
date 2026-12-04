@@ -120,8 +120,6 @@
     services.openssh.enable = true;
     services.dbus.packages = with pkgs; [
       pkgs.dconf
-      # used by pinentry-gnome3
-      pkgs.gcr
     ];
 
     # Enable touchpad support.
@@ -151,23 +149,15 @@
 
     programs.niri.enable = true;
 
-    services.greetd = {
+    services.displayManager.regreet = {
       enable = true;
-      settings = {
-        default_session.command = ''
-          ${pkgs.greetd.tuigreet}/bin/tuigreet \
-          --time \
-          --asterisks \
-          --user-menu \
-          --cmd "${pkgs.nixgl.nixGLIntel}/bin/nixGLIntel ${config.programs.niri.package}/bin/niri-session"
-        '';
-      };
+        theme.name = "Adwaita";
+        font = {
+          name = "Cantarell";
+          size = 16;
+        };
+        cursorTheme.name = "Adwaita";
     };
-
-    environment.etc."greetd/environments".text = ''
-      niri
-      zsh
-    '';
 
     fonts.packages = [
       pkgs.dejavu_fonts
