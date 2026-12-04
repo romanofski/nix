@@ -401,7 +401,6 @@ in
 
   services.home-assistant = {
     enable = true;
-    openFirewall = false;
     extraPackages = python3Packages: with python3Packages; [
       gtts
       pymiele

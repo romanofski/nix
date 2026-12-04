@@ -46,17 +46,11 @@
         ./services/bookserver/mangabaka-metadata-provider.nix
         sops-nix.nixosModules.sops
         ({ pkgs, ... }: {
-          imports = [
-            "${nixpkgs-master}/nixos/modules/services/web-apps/bookorbit.nix"
-            "${nixpkgs-unstable}/nixos/modules/services/home-automation/matterjs-server.nix"
-          ];
           nixpkgs.overlays = [
             (final: prev: {
               eufy-sdk = final.callPackage ./pkgs/eufy-sdk.nix {};
               eufy-sdk-bridge = final.callPackage ./pkgs/ha-eufy-sdk-bridge.nix {};
-              bookorbit = pkgs-master.bookorbit;
               mangabaka-metadata-provider = final.callPackage ./pkgs/mangabaka-bookorbit-provider.nix {};
-              matterjs-server = pkgs-unstable.matterjs-server;
             })
           ];
         })
