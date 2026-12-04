@@ -442,6 +442,7 @@ in
       "met"
       "miele"
       "mobile_app"
+      "modbus"
       "moon"
       "mqtt"
       "mqtt_eventstream"
