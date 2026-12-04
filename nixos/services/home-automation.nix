@@ -153,6 +153,7 @@ let
       value_template = "{{ value_json.temperature_C }}";
       unit_of_measurement = "°C";
       device_class = "temperature";
+      state_class = "measurement";
       unique_id = "bresser_${id}_temp";
       force_update = true;
     }
@@ -162,6 +163,7 @@ let
       value_template = "{{ value_json.humidity }}";
       unit_of_measurement = "%";
       device_class = "humidity";
+      state_class = "measurement";
       unique_id = "bresser_${id}_humidity";
       force_update = true;
     }
