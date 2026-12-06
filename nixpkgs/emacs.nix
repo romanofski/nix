@@ -121,7 +121,7 @@ in
 {
   programs.emacs = {
     enable = true;
-    package = pkgs.emacs30-gtk3;
+    package = pkgs.emacs31-gtk3;
     extraPackages = epkgs: builtins.concatMap (config: config.pkgs epkgs) configs ++ [];
   };
 
@@ -134,11 +134,10 @@ in
 
   home.packages = [
     pkgs.emacs-all-the-icons-fonts
-    pkgs.nixfmt-classic
     pkgs.aspellDicts.de
     pkgs.aspellDicts.en
     pkgs.shellcheck
-    pkgs.nodePackages.prettier
+    pkgs.prettier
     pkgs.ripgrep
     pkgs.jetbrains-mono
     pkgs.fira-code
@@ -148,11 +147,11 @@ in
     pkgs.bash-language-server
     pkgs.haskellPackages.haskell-language-server
     pkgs.haskellPackages.hie-bios
-    pkgs.nodePackages.typescript-language-server
-    pkgs.nodePackages.typescript
+    pkgs.typescript-language-server
+    pkgs.typescript
     pkgs.vscode-langservers-extracted
-    pkgs.nodePackages.eslint
-    pkgs.nodePackages.yaml-language-server
+    pkgs.eslint
+    pkgs.yaml-language-server
     pkgs.bicep-lsp
     # for compiling treesit language grammars
     pkgs.gcc
@@ -161,7 +160,7 @@ in
     pkgs.symbola
     pkgs.nerd-fonts.symbols-only
 
-    (pkgs.python311.withPackages (
+    (pkgs.python3.withPackages (
       ps:
       with ps; [
         isort

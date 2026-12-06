@@ -48,7 +48,7 @@ buildNpmPackage' rec {
 
   # The hash must match the final, clean lockfile.
   # If this fails, set it to lib.fakeHash and use the hash from the error.
-  npmDepsHash = "sha256-kUDLIEcBoQhNfQqXkvz/JZMg0PAdU0NeSZ9rb2w7bos=";
+  npmDepsHash = "sha256-7eRr2BkhVT5/Pqebto/x9u96x1/BJK+EDlsIjr0vzMU=";
 
   forceGitDeps = true;
   makeCacheWritable = true;

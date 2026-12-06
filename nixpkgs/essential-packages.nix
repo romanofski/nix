@@ -31,7 +31,7 @@
     pkgs.inkscape
     pkgs.ispell
     pkgs.killall
-    pkgs.libreoffice-fresh
+    pkgs.libreoffice
     pkgs.lsof
     pkgs.noto-fonts-color-emoji
     pkgs.pandoc
@@ -41,16 +41,16 @@
     pkgs.pinentry-gnome3
     pkgs.poppler-utils
     pkgs.powertop
-    pkgs.silver-searcher
+    pkgs.silver-searcher-ng
     pkgs.sshpass
     pkgs.tmux
     pkgs.unzip
     pkgs.urlscan
     pkgs.usbutils
     pkgs.wget
-    pkgs.xfce.thunar
-    pkgs.xfce.thunar-volman
-    pkgs.xfce.tumbler # needed for thumbnails
+    pkgs.thunar
+    pkgs.thunar-volman
+    pkgs.tumbler # needed for thumbnails
     pkgs.xlockmore
     pkgs.xss-lock
   ];

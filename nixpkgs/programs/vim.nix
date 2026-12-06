@@ -9,7 +9,7 @@ in {
       coc-nvim
       nvim-treesitter
       bufexplorer
-      colors-solarized
+      vim-colors-solarized
       ctrlp-vim
       vim-nix
       vim-airline
@@ -18,6 +18,7 @@ in {
     vimAlias = true;
     withNodeJs = true;
     withPython3 = true;
+    withRuby = false;
     extraConfig = builtins.readFile config + "\n";
   };
 }

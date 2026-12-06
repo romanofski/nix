@@ -3,9 +3,11 @@
 {
   gtk = {
     enable = true;
-    theme = {
-      package = pkgs.gnome-themes-extra;
-      name = "Adwaita";
+    gtk4 = {
+      theme = {
+        package = pkgs.gnome-themes-extra;
+        name = "Adwaita";
+      };
     };
   };
 }

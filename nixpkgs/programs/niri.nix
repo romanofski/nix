@@ -591,7 +591,7 @@ in {
       Mod+Shift+Slash { show-hotkey-overlay; }
 
       // Suggested binds for running programs: terminal, app launcher, screen locker.
-      Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "${pkgs.nixgl.nixGLIntel}/bin/nixGLIntel" "alacritty"; }
+      Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
       Mod+P hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
       Shift+Super+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
