@@ -102,7 +102,12 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
   hardware.opentabletdriver.enable = true;
-
-  services.tlp.enable = true;
+  services.tlp = {
+     enable = true;
+     settings = {
+       START_CHARGE_THRESH_BAT0 = 40;
+       STOP_CHARGE_THRESH_BAT0 = 50;
+     };
+  };
   hardware.sane.enable = true;
 }
