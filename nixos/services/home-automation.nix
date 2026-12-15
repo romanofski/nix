@@ -195,6 +195,49 @@ let
       entity_category = "diagnostic";
     }
   ];
+  mkTemperatureRecords = { period, format }: {
+    trigger = [
+      {
+        trigger = "state";
+        entity_id = "sensor.ws90_temperature";
+        to = null;
+      }
+      { trigger = "time"; at = "00:00:00"; }
+      { trigger = "homeassistant"; event = "start"; }
+    ];
+
+    sensor = builtins.map ({ name, operation }: {
+      name = "WS90 ${name} Temperature This ${period}";
+      unique_id = "ws90_${pkgs.lib.toLower name}_temperature_this_${pkgs.lib.toLower period}";
+      device_class = "temperature";
+      unit_of_measurement = "°C";
+
+      state = ''
+        {% set period = now().strftime('${format}') %}
+        {% set same_period = this.attributes.get('record_period', period) == period %}
+        {% set old = this.state | float(none) if same_period else none %}
+        {% set current = states('sensor.ws90_temperature') | float(none) %}
+        {% if current is not none %}
+        {{ current if old is none else [old, current] | ${operation} }}
+        {% else %}
+        {{ old }}
+        {% endif %}
+      '';
+
+      attributes.record_period = "{{ now().strftime('${format}') }}";
+    }) [
+      { name = "Highest"; operation = "max"; }
+      { name = "Lowest"; operation = "min"; }
+    ];
+  };
+
+  # Temperature records use calendar periods starting at local midnight.
+  temperatureRecordPeriods = [
+    { period = "Week"; format = "%G-W%V"; }
+    { period = "Month"; format = "%Y-%m"; }
+    { period = "Year"; format = "%Y"; }
+  ];
+
   mkYearlyMax = {
     name,
     uniqueId,
@@ -681,7 +724,6 @@ in
             {
               trigger = "state";
               entity_id = [
-                "sensor.ws90_temperature"
                 "sensor.ws90_rain_since_9am"
               ];
               id = "update";
@@ -705,44 +747,6 @@ in
 
           sensor = [
             {
-              name = "WS90 Highest Temperature This Year";
-              unique_id = "ws90_highest_temperature_this_year";
-              device_class = "temperature";
-              unit_of_measurement = "°C";
-
-              state = ''
-                {% set current = states('sensor.ws90_temperature') %}
-                {% if trigger.id == 'year_check' %}
-                {{ current | float if is_number(current) else none }}
-                {% elif is_number(current) %}
-                {{ [this.state | float(current | float),
-                current | float] | max }}
-                {% else %}
-                {{ this.state }}
-                {% endif %}
-              '';
-            }
-
-            {
-              name = "WS90 Lowest Temperature This Year";
-              unique_id = "ws90_lowest_temperature_this_year";
-              device_class = "temperature";
-              unit_of_measurement = "°C";
-
-              state = ''
-                {% set current = states('sensor.ws90_temperature') %}
-                {% if trigger.id == 'year_check' %}
-                {{ current | float if is_number(current) else none }}
-                {% elif is_number(current) %}
-                {{ [this.state | float(current | float),
-                current | float] | min }}
-                {% else %}
-                {{ this.state }}
-                {% endif %}
-              '';
-            }
-
-            {
               name = "WS90 Wettest Day This Year";
               unique_id = "ws90_wettest_day_this_year";
               device_class = "precipitation";
@@ -762,7 +766,8 @@ in
             }
           ];
         }
-      ] ++ builtins.map mkYearlyMax yearlyMaxRecords;
+      ] ++ builtins.map mkTemperatureRecords temperatureRecordPeriods
+        ++ builtins.map mkYearlyMax yearlyMaxRecords;
 
       sensor = [
         {
