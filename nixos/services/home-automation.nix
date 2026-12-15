@@ -214,7 +214,8 @@ let
 
       state = ''
         {% set period = now().strftime('${format}') %}
-        {% set same_period = this.attributes.get('record_period', period) == period %}
+        {# Home Assistant parses a year-only attribute as a number. #}
+        {% set same_period = (this.attributes.get('record_period', period) | string) == period %}
         {% set old = this.state | float(none) if same_period else none %}
         {% set current = states('sensor.ws90_temperature') | float(none) %}
         {% if current is not none %}
