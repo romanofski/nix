@@ -559,6 +559,58 @@ in
       };
       template = [
         {
+          sensor = [{
+            name = "WS90 Dew Point";
+            unique_id = "ws90_dew_point";
+            device_class = "temperature";
+            unit_of_measurement = "°C";
+            state_class = "measurement";
+            availability = ''
+              {% set temperature = states('sensor.ws90_temperature') | float(none) %}
+              {% set humidity = states('sensor.ws90_humidity') | float(0) %}
+              {{ temperature is not none and temperature > -243.12
+              and 0 < humidity <= 100 }}
+            '';
+            state = ''
+              {% set temperature = states('sensor.ws90_temperature') | float(none) %}
+              {% set humidity = states('sensor.ws90_humidity') | float(0) %}
+              {% if temperature is not none and temperature > -243.12 and 0 < humidity <= 100 %}
+              {# Magnus approximation over liquid water, with temperature in Celsius. #}
+              {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
+              {{ (243.12 * gamma / (17.62 - gamma)) | round(1) }}
+              {% else %}
+              {{ none }}
+              {% endif %}
+            '';
+          }];
+        }
+        {
+          sensor = [{
+            name = "Alpstuga Dew Point";
+            unique_id = "alpstuga_dew_point";
+            device_class = "temperature";
+            unit_of_measurement = "°C";
+            state_class = "measurement";
+            availability = ''
+              {% set temperature = states('sensor.alpstuga_air_quality_monitor_temperature') | float(none) %}
+              {% set humidity = states('sensor.alpstuga_air_quality_monitor_humidity') | float(0) %}
+              {{ temperature is not none and temperature > -243.12
+              and 0 < humidity <= 100 }}
+            '';
+            state = ''
+              {% set temperature = states('sensor.alpstuga_air_quality_monitor_temperature') | float(none) %}
+              {% set humidity = states('sensor.alpstuga_air_quality_monitor_humidity') | float(0) %}
+              {% if temperature is not none and temperature > -243.12 and 0 < humidity <= 100 %}
+              {# Magnus approximation over liquid water, with temperature in Celsius. #}
+              {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
+              {{ (243.12 * gamma / (17.62 - gamma)) | round(1) }}
+              {% else %}
+              {{ none }}
+              {% endif %}
+            '';
+          }];
+        }
+        {
           trigger = [{ trigger = "state"; entity_id = ["sensor.ws90_rain_since_9am"]; }];
           condition = [{
             condition = "template";
