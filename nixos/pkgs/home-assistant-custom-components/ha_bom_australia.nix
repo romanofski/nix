@@ -3,13 +3,13 @@
 buildHomeAssistantComponent rec {
   owner = "safepay";
   domain = "ha_bom_australia";
-  version = "1.6.6";
+  version = "2.2.0";
 
   src = fetchFromGitHub {
     owner = owner;
     repo = domain;
     rev = "v${version}";
-    hash = "sha256-kG0ugDnQvUVavrMFaMXOCPnjzihEdjLcCalXP08gY4M=";
+    hash = "sha256-VFn4vwzS26Qtr2oK39waM9zs+40B+yYK2GDZEI1WHLg=";
   };
 
   dependencies = [
