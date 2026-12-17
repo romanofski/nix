@@ -195,6 +195,68 @@ let
       entity_category = "diagnostic";
     }
   ];
+  mkHumidityComfortSensors = { name, id, temperature, humidity }: [
+    {
+      name = "${name} Dew Point";
+      unique_id = "${id}_dew_point";
+      device_class = "temperature";
+      unit_of_measurement = "°C";
+      state_class = "measurement";
+      availability = ''
+        {% set temperature = states('${temperature}') | float(none) %}
+        {% set humidity = states('${humidity}') | float(0) %}
+        {{ temperature is not none and temperature > -243.12
+        and 0 < humidity <= 100 }}
+      '';
+      state = ''
+        {% set temperature = states('${temperature}') | float(none) %}
+        {% set humidity = states('${humidity}') | float(0) %}
+        {% if temperature is not none and temperature > -243.12 and 0 < humidity <= 100 %}
+        {# Magnus approximation over liquid water, with temperature in Celsius. #}
+        {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
+        {{ (243.12 * gamma / (17.62 - gamma)) | round(1) }}
+        {% else %}
+        {{ none }}
+        {% endif %}
+      '';
+    }
+    {
+      name = "${name} Mugginess";
+      unique_id = "${id}_mugginess";
+      icon = "mdi:water-percent";
+      availability = "{{ is_number(states('sensor.${id}_dew_point')) }}";
+      # Subjective comfort bands, not heat-safety thresholds.
+      state = ''
+        {% set dew_point = states('sensor.${id}_dew_point') | float(none) %}
+        {% if dew_point is none %}
+        {{ none }}
+        {% elif dew_point < 16 %}
+        Comfortable
+        {% elif dew_point < 18 %}
+        Humid
+        {% elif dew_point < 21 %}
+        Muggy
+        {% else %}
+        Oppressive
+        {% endif %}
+      '';
+    }
+  ];
+  humidityComfortLocations = [
+    {
+      name = "WS90";
+      id = "ws90";
+      temperature = "sensor.ws90_temperature";
+      humidity = "sensor.ws90_humidity";
+    }
+    {
+      name = "Alpstuga";
+      id = "alpstuga";
+      temperature = "sensor.alpstuga_air_quality_monitor_temperature";
+      humidity = "sensor.alpstuga_air_quality_monitor_humidity";
+    }
+  ];
+
   mkTemperatureRecords = { period, format }: {
     trigger = [
       {
@@ -559,53 +621,57 @@ in
       };
       template = [
         {
+          sensor = builtins.concatMap mkHumidityComfortSensors humidityComfortLocations;
+        }
+        {
           sensor = [{
-            name = "WS90 Dew Point";
-            unique_id = "ws90_dew_point";
+            name = "WS90 Apparent Temperature";
+            unique_id = "ws90_apparent_temperature";
             device_class = "temperature";
             unit_of_measurement = "°C";
             state_class = "measurement";
             availability = ''
               {% set temperature = states('sensor.ws90_temperature') | float(none) %}
-              {% set humidity = states('sensor.ws90_humidity') | float(0) %}
-              {{ temperature is not none and temperature > -243.12
-              and 0 < humidity <= 100 }}
+              {% set humidity = states('sensor.ws90_humidity') | float(none) %}
+              {% set wind = states('sensor.ws90_wind_speed') | float(none) %}
+              {{ temperature is not none and temperature > -237.7
+              and humidity is not none and 0 <= humidity <= 100
+              and wind is not none and wind >= 0 }}
             '';
             state = ''
               {% set temperature = states('sensor.ws90_temperature') | float(none) %}
-              {% set humidity = states('sensor.ws90_humidity') | float(0) %}
-              {% if temperature is not none and temperature > -243.12 and 0 < humidity <= 100 %}
-              {# Magnus approximation over liquid water, with temperature in Celsius. #}
-              {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
-              {{ (243.12 * gamma / (17.62 - gamma)) | round(1) }}
+              {% set humidity = states('sensor.ws90_humidity') | float(none) %}
+              {% set wind = states('sensor.ws90_wind_speed') | float(none) %}
+              {% if temperature is not none and temperature > -237.7
+              and humidity is not none and 0 <= humidity <= 100
+              and wind is not none and wind >= 0 %}
+              {# BOM shade approximation; wind in m/s, nominally measured at 10 m. #}
+              {% set vapour_pressure = humidity / 100 * 6.105 * e ** (17.27 * temperature / (237.7 + temperature)) %}
+              {{ (temperature + 0.33 * vapour_pressure - 0.70 * wind - 4.00) | round(1) }}
               {% else %}
               {{ none }}
               {% endif %}
             '';
-          }];
-        }
-        {
-          sensor = [{
-            name = "Alpstuga Dew Point";
-            unique_id = "alpstuga_dew_point";
-            device_class = "temperature";
-            unit_of_measurement = "°C";
-            state_class = "measurement";
-            availability = ''
-              {% set temperature = states('sensor.alpstuga_air_quality_monitor_temperature') | float(none) %}
-              {% set humidity = states('sensor.alpstuga_air_quality_monitor_humidity') | float(0) %}
-              {{ temperature is not none and temperature > -243.12
-              and 0 < humidity <= 100 }}
-            '';
+          }
+          {
+            name = "WS90 Warmth";
+            unique_id = "ws90_warmth";
+            icon = "mdi:thermometer";
+            availability = "{{ is_number(states('sensor.ws90_apparent_temperature')) }}";
             state = ''
-              {% set temperature = states('sensor.alpstuga_air_quality_monitor_temperature') | float(none) %}
-              {% set humidity = states('sensor.alpstuga_air_quality_monitor_humidity') | float(0) %}
-              {% if temperature is not none and temperature > -243.12 and 0 < humidity <= 100 %}
-              {# Magnus approximation over liquid water, with temperature in Celsius. #}
-              {% set gamma = log(humidity / 100) + 17.62 * temperature / (243.12 + temperature) %}
-              {{ (243.12 * gamma / (17.62 - gamma)) | round(1) }}
-              {% else %}
+              {% set temperature = states('sensor.ws90_apparent_temperature') | float(none) %}
+              {% if temperature is none %}
               {{ none }}
+              {% elif temperature < 10 %}
+              Cold
+              {% elif temperature < 18 %}
+              Chilly
+              {% elif temperature < 25 %}
+              Mild
+              {% elif temperature < 30 %}
+              Warm
+              {% else %}
+              Hot
               {% endif %}
             '';
           }];
